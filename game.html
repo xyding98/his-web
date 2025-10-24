@@ -1,0 +1,1866 @@
+<!doctype html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>他的网页收藏夹</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+        }
+
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+            background: #eef2f5;
+            color: #222
+        }
+
+        .desktop {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(180deg, #f6f8fa, #e9eef3)
+        }
+
+        .monitor {
+            width: 1024px;
+            height: 640px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            position: relative
+        }
+
+        .screen-top {
+            height: 36px;
+            background: #f3f6f8;
+            padding: 6px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .screen-top .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%
+        }
+
+        .dot.r {
+            background: #ff5f57
+        }
+
+        .dot.y {
+            background: #ffbd2e
+        }
+
+        .dot.g {
+            background: #27c93f
+        }
+
+        .desktop-body {
+            padding: 22px;
+            display: flex;
+            gap: 20px;
+            height: calc(100% - 36px)
+        }
+
+        .icons {
+            width: 220px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px
+        }
+
+        .icon {
+            background: #fff;
+            border: 1px solid #e6eef5;
+            border-radius: 8px;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, .05)
+        }
+
+        .icon:hover {
+            transform: translateY(-3px);
+            transition: all .15s
+        }
+
+        .icon .label {
+            font-size: 14px
+        }
+
+        .workspace {
+            flex: 1;
+            background: linear-gradient(180deg, #fbfdff, #eef6fb);
+            border-radius: 8px;
+            padding: 18px;
+            overflow: auto
+        }
+
+        .window-title {
+            font-weight: 600;
+            margin-bottom: 8px
+        }
+
+        .page {
+            display: none
+        }
+
+        .page.active {
+            display: block
+        }
+
+        .meta {
+            font-size: 12px;
+            color: #6b7890
+        }
+
+        .small {
+            font-size: 13px
+        }
+
+        pre {
+            background: #fbfbfb;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #eef3f8;
+            white-space: pre-wrap
+        }
+
+        ul {
+            padding-left: 18px
+        }
+
+        .frag-container {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        .fragment {
+            width: 120px;
+            height: 80px;
+            background: #ddd;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #666;
+            cursor: grab
+        }
+
+        .dropzone {
+            width: 360px;
+            height: 220px;
+            border: 2px dashed #cfe3f5;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #7792a6
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 8px 12px;
+            border-radius: 6px;
+            background: #2b7be4;
+            color: #fff;
+            text-decoration: none;
+            cursor: pointer
+        }
+
+        .btn.ghost {
+            background: transparent;
+            color: #2b7be4;
+            border: 1px solid #cfe3f5
+        }
+
+        #search-results {
+            margin-top: 10px;
+        }
+    </style>
+    <style>
+        .result-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .card-logo {
+            width: 32px;
+            height: 32px;
+            margin-right: 12px;
+            border-radius: 4px;
+        }
+
+        .card-content {
+            flex: 1;
+        }
+
+        .card-title a {
+            color: #1a0dab;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        .card-url {
+            color: #006621;
+            font-size: 14px;
+            margin-top: 4px;
+            display: block;
+        }
+
+        .card-desc {
+            color: #545454;
+            font-size: 14px;
+            margin-top: 4px;
+            line-height: 1.5;
+        }
+
+        .card-img {
+            width: 100px;
+            height: 100px;
+            margin-left: 12px;
+            border-radius: 4px;
+        }
+
+        .other-searches {
+            margin: 16px 0;
+        }
+
+        .other-searches h3 {
+            font-size: 16px;
+            color: #545454;
+            margin-bottom: 8px;
+        }
+
+        .search-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .search-tag {
+            display: flex;
+            align-items: center;
+            background-color: #f1f3f4;
+            border-radius: 16px;
+            padding: 6px 12px;
+            font-size: 14px;
+            color: #202124;
+        }
+
+        .search-tag img {
+            width: 16px;
+            height: 16px;
+            margin-right: 4px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="desktop">
+        <div class="monitor">
+            <div class="screen-top">
+                <div class="dot r" id="stop-btn"></div>
+                <div class="dot y"></div>
+                <div class="dot g"></div>
+                <div style="flex:1"></div>
+                <div class="meta">他的网页收藏夹</div>
+            </div>
+            <div class="desktop-body">
+                <div class="icons">
+                    <div class="icon" data-open="blog">
+                        <div class="label">📝 博客</div>
+                    </div>
+                    <div class="icon" data-open="album">
+                        <div class="label">📷 相册</div>
+                    </div>
+                    <div class="icon" data-open="browser">
+                        <div class="label">🌐 浏览器</div>
+                    </div>
+                    <div class="icon" data-open="recycle">
+                        <div class="label">🗑 回收站</div>
+                    </div>
+                    <div class="icon" data-open="mail">
+                        <div class="label">📧 邮箱</div>
+                    </div>
+                    <div class="icon" data-open="memo">
+                        <div class="label">📒 备忘录</div>
+                    </div>
+                    <div class="icon" data-open="music">
+                        <div class="label">🎵 播放器</div>
+                    </div>
+                </div>
+                <div class="workspace">
+
+                    <!-- 浏览器 -->
+                    <div class="page" id="browser"
+                        style="background-color: #f5f5f7; padding: 15px; height: 500px; box-sizing: border-box;">
+                        <ul style="list-style: none; margin: 0; padding: 0;">
+                            <li style="margin-bottom: 12px;">
+                                <a href="#" class="open-page" data-page="purchase"
+                                    style="display: block; background-color: #fff; border-radius: 12px; padding: 18px 15px; color: #1d1d1f; text-decoration: none; font-size: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: all 0.2s ease;">
+                                    淘宝网
+                                    <span style="float: right; color: #86868b;">→</span>
+                                </a>
+                            </li>
+                            <li style="margin-bottom: 12px;">
+                                <a href="#" class="open-page" data-page="health"
+                                    style="display: block; background-color: #fff; border-radius: 12px; padding: 18px 15px; color: #1d1d1f; text-decoration: none; font-size: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: all 0.2s ease;">
+                                    丁香园
+                                    <span style="float: right; color: #86868b;">→</span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#" class="open-page" data-page="medical"
+                                    style="display: block; background-color: #fff; border-radius: 12px; padding: 18px 15px; color: #1d1d1f; text-decoration: none; font-size: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: all 0.2s ease;">
+                                    浏览历史
+                                    <span style="float: right; color: #86868b;">→</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- 医疗信息页 -->
+                    <div class="page" id="medical">
+
+                        <div class="result-card">
+                            <div class="card-content">
+                                <h3 class="card-title"><a
+                                        href="https://cn.chinadaily.com.cn/a/202510/23/WS68f9c38ca310c4deea5edcf2.html">四川盆地发现亿吨级新页岩油规模增储阵地
+                                        - 中国日报网 </a>
+                                </h3>
+                                <span class="card-url">https://baike.baidu.com › item › 知乎专栏</span>
+                                <p class="card-desc">
+                                    记者今天（10月23日）从中国石化获悉，位于四川盆地的风险探井——綦陆页1井，测试获高产页岩油气流，日产页岩油38.64立方米，天然气1万立方米，标志着我国在四川盆地发现了一个资
+                                    …
+                                </p>
+                            </div>
+                        </div>
+                        <!-- 百度百科卡片 -->
+                        <div class="result-card">
+                            <div class="card-content">
+                                <h3 class="card-title"><a
+                                        href="https://baike.baidu.com/item/%E8%AE%B0%E5%BF%86%E8%A1%B0%E9%80%80%E7%97%87/9832193">记忆衰退症_百度百科</a>
+                                </h3>
+                                <span class="card-url">https://baike.baidu.com › item › 记忆衰退症</span>
+                                <p class="card-desc">
+                                    记忆衰退症，又称阿尔兹海默症，是一种以记忆力减退、认知功能下降为主要特征的神经退行性疾病，多发于中老年群体。患者常伴随判断力下降、语言障碍、定向力丧失及性格改变等现象。
+                                </p>
+                            </div>
+                        </div>
+
+
+
+                        <div class="result-card">
+                            <div class="card-content">
+                                <h3 class="card-title"><a
+                                        href="https://www.sport.gov.cn/n20001280/n20001265/n20066978/c25796096/content.html">快看！这有
+                                        6 张「止痛药」使用总结表 - 丁香园</a>
+                                </h3>
+                                <span class="card-url">https://baike.baidu.com › item › 丁香园</span>
+                                <p class="card-desc">
+                                    2018年10月30日 · 止痛，是个永恒的话题！ 同样是具有止痛效果，不同作用机理适用于疼痛类型和程度，不同疾病和人群会有不同的禁忌，关于止痛 …
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="result-card">
+                            <div class="card-content">
+                                <h3 class="card-title"><a
+                                        href="https://www.mafengwo.cn/travel-scenic-spot/mafengwo/10186.html">2025丽江旅游攻略,丽江旅游,丽江自助游攻略游记
+                                        - 马蜂窝</a>
+                                </h3>
+                                <span class="card-url">https://baike.baidu.com › item › mdd</span>
+                                <p class="card-desc">
+                                    2025丽江旅游攻略,介绍了丽江旅游景点、线路、美食、住宿、地图等丽江旅游攻略信息,了解丽江旅游自助游攻略游记信息来马蜂窝
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="result-card">
+                            <div class="card-content">
+                                <h3 class="card-title"><a
+                                        href="https://www.flowerwish.cn/post/13218.html">如何在家里栽培美丽花卉（从选种到管理，打造属 …</a>
+                                </h3>
+                                <span class="card-url">https://baike.baidu.com › flower › post</span>
+                                <p class="card-desc">
+                                    2024年12月28日 · 家里种植花卉不仅能够美化环境、增加氧气，更有益于身心健康。 但是在种植过程中，很多人会遇到问题：不知道如何选种、不会 …
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="result-card">
+                            <div class="card-content">
+                                <h3 class="card-title"><a
+                                        href="https://www.msdmanuals.cn/home/brain-spinal-cord-and-nerve-disorders/symptoms-of-brain-spinal-cord-and-nerve-disorders/memory-loss">
+                                        记忆力减退 - 脑、脊髓及神经障碍 - 《默沙东诊疗手册大众版》</a></h3>
+                                <span class="card-url">https://www.msdmanuals.cn > home > brain-spinal-cord...</span>
+                                <p class="card-desc">
+                                    医生通常可以根据记忆力减退的类型以及伴随症状明确起因是年龄相关的记忆改变、轻度认知功能障碍、或早期痴呆症。 然而，当诊断不明确时，神经心理测试可以提供更多的信息。
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- 其他用户还搜索过区域 -->
+                        <div class="other-searches">
+                            <h3>其他用户还搜索过</h3>
+                            <div class="search-tags">
+                                <div class="search-tag">
+                                    45岁记忆力下降是什么原因引起的
+                                </div>
+                                <div class="search-tag">
+                                    中年人记忆力严重下降是什么原因
+                                </div>
+                                <div class="search-tag">
+                                    记忆退化的原因
+                                </div>
+                                <div class="search-tag">
+                                    记忆力衰退
+                                </div>
+                                <div class="search-tag">
+                                    记忆力下降的原因
+                                </div>
+                                <div class="search-tag">
+                                    中年人记忆力越来越差该如何改善
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 健康咨询 -->
+                    <div class="page" id="health">
+                        <div class="window-title">健康咨询 · 科普文章</div>
+                        <pre>
+<section class="view view-article"><h1 class="title--fssZN">记忆力减退的原因和改善方法</h1><p>
+    <strong>1、记忆力减退的原因</strong></p><ul><li>年龄因素：随着年龄的增长，大脑的神经细胞会逐渐减少，导致记忆力逐渐下降，这是正常的生理现象。</li>
+        <li>生活方式因素：不良的生活方式，如长期熬夜、睡眠不足、过度饮酒、缺乏运动等，都可能导致记忆力减退。</li>
+        <li>心理因素：长期的压力、焦虑、抑郁等情绪问题，都可能影响大脑的正常功能，导致记忆力减退。</li>
+        <li>神经衰弱：患者容易分心，不能集中精力，从而影响了自身的记忆能力。</li>
+        <li>药物因素：部分药物如抗抑郁药、镇静剂、安眠药等，可能会影响大脑的神经传递，导致记忆力减退。</li>
+        <li>脑部疾病：如脑梗死、脑出血、脑供血不足，以及阿尔茨海默病、血管性痴呆、帕金森病等，都会影响到记忆力。</li>
+        <li>全身性疾病：如肝肾功能疾病、心脏病等全身性疾病，也可能导致记忆力减退。</li></ul>
+        <p><strong>2、记忆力减退的改善方法</strong></p>
+        <ul><li>改善生活习惯：保持充足的睡眠，避免熬夜，规律作息。同时戒烟限酒，保持健康的生活方式。</li>
+            <li>调整饮食：以清淡饮食为主，少食油腻食物，多吃新鲜蔬果，保持营养均衡。</li>
+            <li>刻意提高记忆功能：通过反复记忆、联想记忆等方法，提高短时记忆和瞬间记忆能力。</li>
+            <li>学习新技能：通过学习新语言、参加培训课程等方式，不断挑战大脑，提高记忆力。</li>
+            <li>分散注意力：适当分散注意力，如进行填字游戏等，可以刺激大脑的某些区域，提高记忆力。</li>
+            <li>药物治疗：在医生指导下，可服用保护脑细胞药物、活血化瘀类药物等，以改善记忆力。</li>
+        </ul>
+            <p>如果出现记忆力减退的症状，建议及时咨询医生，以获取更准确的评估和建议，同时保持健康的生活方式，积极应对压力，也有助于改善记忆力。</p>
+
+            <ul>评论区：
+            <li style="list-style-type:none;">
+用户：MING0908 2024-01-23 08:30:05
+"如何能延缓记忆衰退？"</li>
+<li style="list-style-type:none;">用户：MemoryWatcher 2024-02-01 09:05:05
+"我妈妈最近也是这样，坚持笔记记录，多和患者聊天，有帮助。"</li></ul>
+</section>
+</pre>
+                    </div>
+
+                    <!-- 购买记录 -->
+                    <div class="page" id="purchase">
+                        <div class="window-title">购买记录</div>
+
+                        <pre>
+订单号：20210610ABC
+商品：家庭记账软件 Standard
+购买日期：2021-06-10
+</pre>
+                        <pre>
+订单号：20210905MNO
+商品：电子书《旅行笔记精选》
+购买日期：2021-09-05
+</pre>
+                        <pre>
+订单号：20210702DEF
+商品：厨具套装（刀具+砧板）
+购买日期：2021-07-02
+</pre>
+
+                        <pre>
+订单号：20210818JKL
+商品：在线课程订阅 - 烹饪基础
+购买日期：2021-08-18
+</pre>
+
+                        <pre>
+订单号：20210928???
+商品：照片修复软件 Pro
+购买日期：2021-09-28
+</pre>
+                        <pre>
+订单号：20210801GHI
+商品：桂花糕*3盒
+购买日期：2021-07-02
+</pre>
+                        <pre>
+订单号：20211022STU
+商品：记事本软件 Pro
+购买日期：2021-10-22
+</pre>
+
+
+                    </div>
+
+                    <style>
+                        /* 博客整体容器样式 */
+                        /* 博客页面整体样式 */
+                        #blog {
+                            font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+                            max-width: 900px;
+                            padding: 30px;
+                            background-color: #ffffff;
+                            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+                            border-radius: 10px;
+                        }
+
+                        /* 窗口标题：居中加装饰线 */
+                        .window-title {
+                            font-size: 28px;
+                            font-weight: 700;
+                            color: #2c3e50;
+                            text-align: center;
+                            margin-bottom: 30px;
+                            padding-bottom: 15px;
+                            border-bottom: 3px solid #3498db;
+                            letter-spacing: 1px;
+                        }
+
+                        /* 博客列表样式 */
+                        #blog-list {
+                            list-style: none;
+                            padding: 0;
+                        }
+
+                        #blog-list li {
+                            margin-bottom: 16px;
+                            transition: transform 0.2s ease, background-color 0.2s ease;
+                            border-bottom: 1px solid #ecf0f1;
+                            padding-bottom: 12px;
+                        }
+
+                        #blog-list li:hover {
+                            background-color: #f8f9fa;
+                            padding-left: 10px;
+                            border-radius: 6px;
+                        }
+
+                        /* 博客链接样式 */
+                        #blog-list a.open-blog {
+                            display: block;
+                            font-size: 18px;
+                            color: #2980b9;
+                            text-decoration: none;
+                            font-weight: 500;
+                            padding: 6px 0;
+                            transition: color 0.3s ease, padding-left 0.3s ease;
+                        }
+
+                        #blog-list a.open-blog:hover {
+                            color: #1a5c8a;
+                            padding-left: 8px;
+                            text-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+                        }
+
+                        /* 博客内容区域 */
+                        #blog-content {
+                            display: none;
+                            margin-top: 20px;
+                            padding: 25px;
+                            background-color: #fdfdfd;
+                            border: 1px solid #eaeaea;
+                            border-radius: 8px;
+                            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.05);
+                        }
+
+                        /* 文章标题样式 */
+                        #blog-title {
+                            font-size: 24px;
+                            color: #2c3e50;
+                            margin-bottom: 16px;
+                            padding-left: 12px;
+                            border-left: 5px solid #3498db;
+                            font-weight: 600;
+                        }
+
+                        /* 文章正文 */
+                        #blog-text {
+                            font-size: 16px;
+                            line-height: 1.8;
+                            color: #34495e;
+                            white-space: pre-wrap;
+                            /* 保留换行和空格 */
+                            word-wrap: break-word;
+                        }
+
+                        /* 返回按钮 */
+                        .btn.ghost {
+                            background: transparent;
+                            border: 1px solid #3498db;
+                            color: #3498db;
+                            padding: 8px 16px;
+                            font-size: 14px;
+                            font-weight: 500;
+                            cursor: pointer;
+                            border-radius: 6px;
+                            transition: all 0.3s ease;
+                        }
+
+                        .btn.ghost:hover {
+                            background-color: #3498db;
+                            color: white;
+                            transform: translateY(-1px);
+                        }
+                    </style>
+                    <!-- 博客 -->
+                    <div class="page" id="blog">
+                        <ul id="blog-list">
+                            <li><a href="#" class="open-blog" data-id="blog1">丽江花开满城</a></li>
+                            <li><a href="#" class="open-blog" data-id="blog2">周末手工烘焙</a></li>
+                            <li><a href="#" class="open-blog" data-id="blog3">夏日旅行计划</a></li>
+                            <li><a href="#" class="open-blog" data-id="blog4">雨天的书房</a></li>
+                            <li><a href="#" class="open-blog" data-id="blog5">家庭小记</a></li>
+                            <li><a href="#" class="open-blog" data-id="blog6">健康小记</a></li>
+                            <li><a href="#" class="open-blog" data-id="blog7">家庭小记2</a></li>
+                        </ul>
+
+                        <div id="blog-content" style="margin-top:15px;display:none;">
+                            <button onclick="closeBlog()" class="btn ghost">返回列表</button><br><br>
+                            <h3 id="blog-title" style="margin-top:10px;"></h3>
+                            <p id="blog-text"></p>
+                        </div>
+                    </div>
+                    <script>
+                        // 模拟博客文章内容（加入换行和关键词粗体）
+                        const blogs = {
+                            blog1: {
+                                title: "丽江花开满城",
+                                text: `今天去了 <strong>丽江古城</strong>，满城的花开得灿烂。​<br>
+小绵看到这些花忍不住笑了，她总是能被小事逗乐。我们沿着古城的小巷慢慢走着，阳光洒在青石板上，照亮她的笑容。​<br>
+虽然我最近体力不如从前，总觉得走得快会累，但看到她的笑容，一切都值得。​<br>
+整个下午，我记录下这些画面，希望有一天回忆起来还能感受到那份温暖。茶馆里，小绵点了她最喜欢的花茶，我们聊起未来的旅行计划，短暂的周末，却让我觉得生活仍充满美好。`
+                            },
+                            blog2: {
+                                title: "周末手工烘焙",
+                                text: `周末尝试了新的蛋糕配方，我和小绵一起在厨房忙碌。​<br>
+面粉撒了一地，笑声充满整个房间。小绵负责搅拌，我负责烤箱操作。​<br>
+最近做事比以前更容易累，我必须小心分配体力，但看到小绵认真笑着的样子，我觉得再累也值得。​<br>
+蛋糕烤好后，她尝了一口，满意地点点头，说味道比上次更香甜。记录下食谱和步骤，是为了下次能更顺利地再做一次。厨房里的小细节、笑声和香味，都让我想起她平日的小习惯。`
+                            },
+                            blog3: {
+                                title: "夏日旅行计划",
+                                text: `计划7月去 <strong>青海湖</strong> 和 <strong>张家界</strong>。​<br>
+整理路线和住宿信息时，我发现小绵对自然风景格外感兴趣，尤其喜欢拍摄湖泊和山川的照片。​<br>
+我在笔记里标注了她可能想去的拍照点，也准备了一些小零食和必备用品。希望整个行程既轻松又有趣。​<br>
+小绵提出在日出时去湖边拍照，她的建议让我对旅行更期待，也让我觉得生活中每个小安排都值得珍惜。`
+                            },
+                            blog4: {
+                                title: "雨天的书房",
+                                text: `雨天的下午，我坐在书房翻阅《小王子》，窗外雨声淅沥。​<br>
+小绵在旁边整理她的手账，偶尔问我书里的细节。​<br>
+我们静静地坐着，偶尔交流对故事的理解，雨声伴随谈话，让人感到宁静。​<br>
+记录下这些笔记，不只是读书的收获，也是我们生活的一部分。小小的瞬间，像她轻轻的笑声，都值得被写进日记。`
+                            },
+                            blog5: {
+                                title: "家庭小记",
+                                text: `周末列购物清单：牛奶、草莓、生抽，还有番茄酱 —— 小绵昨天找半天，才想起早扔了。​<br>
+上午小绵叠衣服，突然问：“阳台衬衫，是不是晾两天了？” 我去看，还挂着。她小声说：“最近总忘事。” 上周她连常去的超市入口都绕了圈，我没提，只说 “我也常忘”。但她擦的灶台很亮，锅铲摆得整齐，还是老样子。​<br>
+聊晚餐，她说：“明天做番茄意面，放培根碎的。” 我赶紧记本上 —— 上次漏了，这次不能忘。她凑过来看：“买番茄酱了吗？别又忘。” 我递清单：“记着呢。”​<br>
+厨房飘着蔬菜汤香，小绵剥蒜，偶尔说同事的事。她忘点小事，我记着就好，日子照样暖。`
+                            },
+                            blog6: {
+                                title: "健康小记",
+                                text: `今天复查身体，医生提醒我要注意体力和恢复。​<br>
+化疗后体力比以前差了很多，偶尔肩膀和腰会隐隐作痛。​<br>
+明天计划去公园散步，让自己动一动，呼吸新鲜空气。​<br>
+生活中总有小麻烦，但慢慢调整，总能找到平衡。`
+                            },
+                            blog7: {
+                                title: "家庭小记2",
+                                text: `下午小绵说去楼下买洗洁精，因为在上班，只能叮嘱她“记得走东门，别绕远”。​
+下班后到家发现她还没回来，我正想出门找，门铃响了 —— 是隔壁张姨，扶着小绵站在门口。小绵攥着空塑料袋，脸有点白：“走到底楼，突然忘了哪栋是咱家……”​<br>
+张姨说在小区门口看见她转圈，问了才知道迷路了。我赶紧拉她进屋，倒了杯温水，没敢说 “我快急疯了”，只说 “以后咱一起出门”。​
+她捧着杯子小声说 “对不起”，我拍了拍她的手。以前她总笑我路痴，现在换我把小区门牌号写在她手机壳里。​<br>
+晚饭时蔬菜汤热了两次，我没胃口，只想着以后再也不能让她一个人出门了。`
+
+                            }
+                        };
+
+                        // 绑定点击事件
+                        document.querySelectorAll('.open-blog').forEach(link => {
+                            link.addEventListener('click', function (e) {
+                                e.preventDefault();
+                                const id = this.dataset.id;
+                                const blog = blogs[id];
+                                if (blog) {
+                                    document.getElementById('blog-title').textContent = blog.title;
+                                    document.getElementById('blog-text').innerHTML = blog.text;
+                                    document.getElementById('blog-list').style.display = 'none';
+                                    document.getElementById('blog-content').style.display = 'block';
+                                }
+                            });
+                        });
+
+                        // 返回列表
+                        function closeBlog() {
+                            document.getElementById('blog-content').style.display = 'none';
+                            document.getElementById('blog-list').style.display = 'block';
+                            // 可选：恢复标题
+                            document.querySelector('.window-title').innerHTML = '博客日志';
+                        }
+                    </script>
+
+
+                    <!-- 相册 -->
+                    <div class="page" id="album">
+                        <div class="window-title">相册</div>
+                        <div class="meta">提示：点击缩略图可以放大查看。损坏的照片会标记为“损坏”。</div>
+
+                        <!-- 相册网格 -->
+                        <div id="photo-grid"
+                            style="display:grid; grid-template-columns: repeat(auto-fill,minmax(160px,1fr)); gap:12px; margin-top:12px;">
+                        </div>
+
+                        <!-- 模态查看器 -->
+                        <div id="photo-modal"
+                            style="display:none; position:fixed; inset:0; z-index:2000; align-items:center; justify-content:center;">
+                            <div id="modal-overlay" style="position:absolute; inset:0; background:rgba(0,0,0,0.6);">
+                            </div>
+                            <div id="modal-content"
+                                style="position:relative; max-width:900px; width:90%; max-height:90%; background:#fff; border-radius:8px; box-shadow:0 10px 30px rgba(0,0,0,.4); overflow:hidden; display:flex; flex-direction:column;">
+                                <div
+                                    style="display:flex; align-items:center; justify-content:space-between; padding:10px 14px; border-bottom:1px solid #eee;">
+                                    <div id="modal-filename" style="font-weight:600"></div>
+                                    <div style="display:flex; gap:8px; align-items:center;">
+                                        <a id="modal-download" href="#" download
+                                            style="padding:6px 8px;border-radius:6px;background:#2b7be4;color:#fff;text-decoration:none;font-size:13px;">下载</a>
+                                        <button id="modal-close"
+                                            style="padding:6px 8px;border-radius:6px;border:none;background:#eee;cursor:pointer;">关闭</button>
+                                    </div>
+                                </div>
+
+                                <div
+                                    style="display:flex;flex:1;align-items:center;justify-content:center;background:#111;position:relative;">
+                                    <button id="modal-prev"
+                                        style="position:absolute; left:8px; background:rgba(255,255,255,0.08); border:none; color:#fff; padding:12px; border-radius:50%; cursor:pointer;">◀</button>
+                                    <img id="modal-image" src="" alt=""
+                                        style="max-width:100%; max-height:84vh; object-fit:contain; display:block;">
+                                    <button id="modal-next"
+                                        style="position:absolute; right:8px; background:rgba(255,255,255,0.08); border:none; color:#fff; padding:12px; border-radius:50%; cursor:pointer;">▶</button>
+                                </div>
+
+                                <div style="padding:10px 14px; border-top:1px solid #eee; font-size:13px; color:#444;">
+                                    <div id="modal-meta" style="line-height:1.4"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 修复弹窗 -->
+                    <div id="repair-modal"
+                        style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); z-index:3000; align-items:center; justify-content:center;">
+                        <div
+                            style="background:#fff; border-radius:8px; padding:20px 24px; width:360px; box-shadow:0 4px 18px rgba(0,0,0,.3);">
+                            <h3 style="margin:0 0 12px;">修复损坏的照片</h3>
+                            <p style="font-size:14px;color:#444;">请输入软件激活密码：</p>
+
+                            <!-- ✅ 完成 TODO：输入框与按钮 -->
+                            <input type="password" id="repair-input" placeholder="请输入密码"
+                                style="width:100%;padding:8px;font-size:14px;border:1px solid #ccc;border-radius:6px;margin-top:8px;">
+                            <div style="margin-top:14px;display:flex;justify-content:flex-end;gap:10px;">
+                                <button id="repair-cancel"
+                                    style="padding:6px 12px;border:none;background:#eee;border-radius:6px;cursor:pointer;">取消</button>
+                                <button id="repair-confirm"
+                                    style="padding:6px 12px;border:none;background:#2b7be4;color:#fff;border-radius:6px;cursor:pointer;">确定</button>
+                            </div>
+
+                            <div id="repair-feedback" style="margin-top:12px; font-size:13px; color:#c00;"></div>
+                        </div>
+                    </div>
+
+                    <script>
+                        /* ========== 数据与状态加载 ========== */
+                        const savedRepairs = JSON.parse(localStorage.getItem('photoRepairs') || '{}');
+                        const photos = [{
+                                id: 'p1',
+                                src: 'https://youke1.picui.cn/s1/2025/10/24/68fb2563c752c.png',
+                                filename: 'anniversary',
+                                date: '2018-05-24',
+                                size: '3.2MB',
+                                status: 'damaged'
+                            },
+                            {
+                                id: 'p2',
+                                src: 'https://img.huabaike.com/tukuimgs/351/20200923143908_996099.jpg',
+                                filename: 'flowers_001',
+                                date: '2019-04-12',
+                                size: '2.1MB',
+                                status: 'ok'
+                            },
+                            {
+                                id: 'p3',
+                                src: 'https://imgs.699pic.com/images/600/683/454.jpg!detail.v1',
+                                filename: 'garden_closeup',
+                                date: '2020-06-07',
+                                size: '1.9MB',
+                                status: 'ok'
+                            },
+                            {
+                                id: 'p4',
+                                src: 'https://youimg1.c-ctrip.com/target/10050u000000j3r36E797.jpg',
+                                filename: 'lijiang_0001',
+                                date: '2018-05-24',
+                                size: '4.5MB',
+                                status: 'ok'
+                            },
+                            {
+                                id: 'p5',
+                                src: 'https://img95.699pic.com/photo/60018/4309.jpg_wh300.jpg!/fh/300/quality/90',
+                                filename: 'portrait_01',
+                                date: '2017-11-02',
+                                size: '2.7MB',
+                                status: 'ok'
+                            }
+                        ];
+
+                        photos.forEach(p => {
+                            if (savedRepairs[p.id] === true) p.status = 'ok';
+                        });
+
+                        // ========== 渲染缩略图 ==========
+                        const grid = document.getElementById('photo-grid');
+
+                        function makeThumb(photo) {
+                            // 注意：这里不能直接依赖 photo.status，要根据 savedRepairs 动态决定
+                            const isRepaired = savedRepairs[photo.id] === true;
+                            const status = isRepaired ? 'ok' : photo.status;
+
+                            const item = document.createElement('div');
+                            item.className = 'thumb';
+                            item.title = photo.filename;
+                            item.style =
+                                `background:#fff;border-radius:6px;overflow:hidden;border:1px solid #e6eef5;box-shadow:0 2px 6px rgba(0,0,0,.05);display:flex;flex-direction:column;cursor:pointer;`;
+
+                            item.innerHTML = `
+        <div style="position:relative; padding-top:66%; overflow:hidden; background:#f3f6f8;">
+            <img data-src="${photo.src}" alt="${photo.filename}" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:block; filter:${status === 'damaged' ? 'grayscale(90%) blur(3px)' : 'none'}; opacity:${status === 'damaged' ? 0.6 : 1}">
+            ${status === 'damaged' ? '<div style="position:absolute;left:8px;top:8px;background:rgba(255,69,58,0.95);color:#fff;padding:4px 6px;border-radius:4px;font-size:12px;">损坏</div>' : ''}
+        </div>
+        <div style="padding:8px 10px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <div style="flex:1; min-width:0;">
+                <div style="font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${photo.filename}</div>
+                <div style="font-size:12px;color:#6b7890;">${photo.size}</div>
+            </div>
+            <div style="margin-left:8px;">
+                ${status === 'damaged'
+                    ? '<button class="repair-btn" style="padding:6px 8px;border-radius:6px;border:none;background:#e45b2b;color:#fff;cursor:pointer;font-size:12px;">修复</button>'
+                    : '<button class="open-btn" style="padding:6px 8px;border-radius:6px;border:none;background:#2b7be4;color:#fff;cursor:pointer;font-size:12px;">打开</button>'
+                }
+            </div>
+        </div>
+    `;
+
+                            if (status === 'ok') {
+                                item.querySelector('.open-btn').addEventListener('click', e => {
+                                    e.stopPropagation();
+                                    openModal(photo);
+                                });
+                                item.addEventListener('click', () => openModal(photo));
+                            } else {
+                                item.querySelector('.repair-btn').addEventListener('click', e => {
+                                    e.stopPropagation();
+                                    if (localStorage.getItem('recycleState') == null || JSON.parse(localStorage
+                                            .getItem('recycleState'))['photo'] !=
+                                        'restored') {
+                                        alert('请获取照片碎片')
+                                    } else {
+
+                                        openRepairModal(photo);
+                                    }
+                                });
+                            }
+
+                            return item;
+                        }
+
+                        // ================== 关键修改：在渲染前更新状态 ==================
+                        photos.forEach(p => {
+                            if (savedRepairs[p.id] === true) {
+                                p.status = 'ok'; // 强制更新原始状态
+                            }
+                        });
+
+                        // 然后再渲染
+                        photos.forEach(p => grid.appendChild(makeThumb(p)));
+
+                        /* ========== 懒加载 ========== */
+                        const imgs = document.querySelectorAll('#photo-grid img[data-src]');
+                        const io = new IntersectionObserver(entries => {
+                            entries.forEach(entry => {
+                                if (entry.isIntersecting) {
+                                    const img = entry.target;
+                                    img.src = img.dataset.src;
+                                    img.removeAttribute('data-src');
+                                    io.unobserve(img);
+                                }
+                            });
+                        }, {
+                            rootMargin: '200px'
+                        });
+                        imgs.forEach(i => io.observe(i));
+
+                        /* ========== 模态查看器 ========== */
+                        const modal = document.getElementById('photo-modal');
+                        const modalImage = document.getElementById('modal-image');
+                        const modalFilename = document.getElementById('modal-filename');
+                        const modalMeta = document.getElementById('modal-meta');
+                        const modalDownload = document.getElementById('modal-download');
+                        let currentIndex = 0;
+
+                        function openModal(photo) {
+                            currentIndex = photos.findIndex(p => p.id === photo.id);
+                            showCurrent();
+                            modal.style.display = 'flex';
+                            window.addEventListener('keydown', onKeyDown);
+                        }
+
+                        function closeModal() {
+                            modal.style.display = 'none';
+                            window.removeEventListener('keydown', onKeyDown);
+                        }
+
+                        function showCurrent() {
+                            const p = photos[currentIndex];
+                            modalImage.src = p.src;
+                            modalFilename.textContent = p.filename;
+                            modalMeta.innerHTML =
+                                `日期：${p.date} &nbsp;&nbsp; 大小：${p.size} &nbsp;&nbsp; 状态：${p.status === 'damaged' ? '<strong style="color:#d9534f">损坏</strong>' : '正常'}`;
+                            modalDownload.href = p.src;
+                        }
+
+                        function onKeyDown(e) {
+                            if (e.key === 'Escape') closeModal();
+                            if (e.key === 'ArrowLeft') {
+                                currentIndex = (currentIndex - 1 + photos.length) % photos.length;
+                                showCurrent();
+                            }
+                            if (e.key === 'ArrowRight') {
+                                currentIndex = (currentIndex + 1) % photos.length;
+                                showCurrent();
+                            }
+                        }
+                        document.getElementById('modal-close').addEventListener('click', closeModal);
+                        document.getElementById('modal-prev').addEventListener('click', () => {
+                            currentIndex = (currentIndex - 1 + photos.length) % photos.length;
+                            showCurrent();
+                        });
+                        document.getElementById('modal-next').addEventListener('click', () => {
+                            currentIndex = (currentIndex + 1) % photos.length;
+                            showCurrent();
+                        });
+                        document.getElementById('modal-overlay').addEventListener('click', closeModal);
+
+                        /* ========== 修复系统 ========== */
+                        const repairModal = document.getElementById('repair-modal');
+                        const repairFeedback = document.getElementById('repair-feedback');
+                        const repairInput = document.getElementById('repair-input');
+                        const repairConfirm = document.getElementById('repair-confirm');
+                        const repairCancel = document.getElementById('repair-cancel');
+                        let repairingPhoto = null;
+
+                        function openRepairModal(photo) {
+                            repairingPhoto = photo;
+                            repairModal.style.display = 'flex';
+                            repairFeedback.textContent = '';
+                            repairInput.value = '';
+                            repairInput.focus();
+                        }
+
+                        repairConfirm.addEventListener('click', () => {
+                            const val = repairInput.value.trim();
+                            if (val === '20210928PQR20090524') {
+                                repairFeedback.style.color = 'green';
+                                repairFeedback.innerHTML =
+                                    `验证成功，照片已修复。<br>请记住：<strong style='color: red;'>有些记忆藏在旋律里</strong>`; // 添加提示语
+                                repairingPhoto.status = 'ok';
+                                savedRepairs[repairingPhoto.id] = true;
+                                localStorage.setItem('photoRepairs', JSON.stringify(savedRepairs));
+                                setTimeout(() => {
+                                    repairModal.style.display = 'none';
+                                    grid.innerHTML = '';
+                                    photos.forEach(p => {
+                                        if (savedRepairs[p.id] === true) p.status =
+                                            'ok'; // 更新照片状态
+                                    });
+                                    photos.forEach(p => grid.appendChild(makeThumb(p))); // 重新渲染缩略图
+                                }, 5000);
+                            } else {
+                                repairFeedback.style.color = '#c00';
+                                repairFeedback.textContent = '密码错误，请重试。';
+                            }
+                        });
+
+                        repairCancel.addEventListener('click', () => repairModal.style.display = 'none');
+                        repairModal.addEventListener('click', e => {
+                            if (e.target === repairModal) repairModal.style.display = 'none';
+                        });
+                    </script>
+
+
+
+                    <!-- 回收站 -->
+                    <div class="page" id="recycle">
+                        <div class="window-title">回收站</div>
+                        <ul class="recycle-list" style="list-style:none; padding:0;" id="recycle-list">
+                            <li
+                                style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; padding:5px 10px; border:1px solid #ccc; border-radius:6px; background:#f9f9f9;">
+                                照片碎片损坏文件
+                                <button class="restore-btn-1" data-file="photo">恢复</button>
+                            </li>
+                            <li
+                                style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; padding:5px 10px; border:1px solid #ccc; border-radius:6px; background:#f9f9f9;">
+                                邮件-软件激活说明
+                                <button class="restore-btn" data-file="activation">恢复</button>
+                            </li>
+                        </ul>
+                        <div id="recycle-msg" style="margin-top:10px; color:green;"></div>
+
+                        <!-- 恢复弹窗（选择题版） -->
+                        <div id="restore-modal"
+                            style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: #fff; padding: 20px; border-radius: 8px; z-index: 1001; width: 90%; max-width: 400px;">
+                            <div id="modal-tip" style="margin-bottom: 15px; font-size: 16px; text-align: center;"></div>
+                            <div id="options" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px;">
+                            </div>
+                            <!-- 新增确认按钮，避免点击选项误触 -->
+                            <button id="confirm-selection"
+                                style="display: block; margin: 0 auto 15px; padding: 8px 20px; background: #007bff; color: #fff; border: none; border-radius: 4px; cursor: pointer;">确认选择</button>
+                            <button id="close-modal"
+                                style="display: block; margin: 0 auto; padding: 8px 20px; background: #eee; border: none; border-radius: 4px; cursor: pointer;">关闭</button>
+                        </div>
+                        <!-- 弹窗遮罩（删除重复的遮罩层，保留一个） -->
+                        <div id="modal-overlay"
+                            style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+                        </div>
+                    </div>
+
+
+                    <div class="page" id="mail">
+                        <div class="window-title">邮箱</div>
+
+                        <!-- 邮件列表 -->
+                        <ul id="mail-list"
+                            style="list-style:none; padding:0; max-height:300px; overflow-y:auto; border:1px solid #ccc;">
+                            <!-- 列表项由JS生成 -->
+                        </ul>
+
+                        <!-- 邮件详情 -->
+                        <div id="mail-content"
+                            style="display:none; margin-top:10px; border:1px solid #ccc; padding:10px; border-radius:6px; background:#f9f9f9;">
+                            <button onclick="closeMail()" class="btn ghost">返回列表</button><br><br>
+                            <div><strong>From:</strong> <span id="mail-from"></span></div>
+                            <div><strong>To:</strong> <span id="mail-to"></span></div>
+                            <div><strong>Date:</strong> <span id="mail-date"></span></div>
+                            <div><strong>Subject:</strong> <span id="mail-subject"></span></div>
+                            <hr>
+                            <div id="mail-body" style="margin-top:10px; white-space: pre-wrap;"></div>
+                            <div id="mail-attachment" style="margin-top:10px;"></div>
+                        </div>
+                    </div>
+
+                    <script>
+                        // == 应用主模块：回收站 & 邮箱系统 ==
+                        (function () {
+                            // -----------------------------
+                            // 数据定义
+                            // -----------------------------
+
+                            // 模拟购买记录（用于恢复判断）
+                            const purchaseHistory = [{
+                                    id: 'gadget1',
+                                    name: '奥沙利铂',
+                                    date: '2021-03-10'
+                                },
+                                {
+                                    id: 'software1',
+                                    name: '园林卡',
+                                    date: '2021-05-24'
+                                },
+                                {
+                                    id: 'book1',
+                                    name: '摄影集《风景》',
+                                    date: '2021-04-18'
+                                },
+                                {
+                                    id: 'tea1',
+                                    name: '微波炉专用碗',
+                                    date: '2021-02-05'
+                                },
+                                {
+                                    id: 'snack1',
+                                    name: '手工曲奇礼盒',
+                                    date: '2021-01-20'
+                                },
+                                {
+                                    id: 'tool1',
+                                    name: '番茄酱',
+                                    date: '2020-12-15'
+                                },
+                                {
+                                    id: 'tool2',
+                                    name: '兄弟1450',
+                                    date: '2020-12-15'
+                                },
+                                {
+                                    id: 'decor2',
+                                    name: '中斑莲花掌',
+                                    date: '2020-11-08'
+                                },
+                                {
+                                    id: 'decor3',
+                                    name: '逍遥丸',
+                                    date: '2020-11-08'
+                                }
+                            ];
+
+                            // 邮件数据
+                            let mails = [{
+                                    id: 'mail1',
+                                    from: 'husband@gmail.com',
+                                    to: 'me@gmail.com',
+                                    date: '2025-05-24 10:15',
+                                    subject: '未发送邮件（加密）',
+                                    body: `亲爱的小绵：
+                      
+        如果你能看到这封信，说明或许某段记忆又悄悄藏了起来，而我已经没机会再坐在你身边，把这些话亲口讲给你听了。
+        
+        我知道你打开电脑看到这些东西时，可能会皱着眉想“这些碎碎的记录有什么用呀”——有你爱吃的桂花糕店铺信息、你说“这花像小太阳”的向日葵照片、写着“记得吃降压药”的备忘录，还有2009年你生日时，我们在巷口那家老面馆拍的合照。可这些在你看来“琐碎”的东西，都是我偷偷埋下的“路标”。我总怕有一天你走在回忆里迷了路，这些痕迹能帮你慢慢找到熟悉的感觉，找到那个爱笑、爱唠叨，也爱我的你。
+        
+        医生和我谈病情时，说你的记忆会像涨潮后的海水，一点一点退回去，把我们一起走过的日子慢慢藏进沙滩里。我听完没敢告诉你，只是从那天起，开始在笔记本上记更多事：你说“这个护手霜味道像小时候外婆家的栀子”，我记下来；你忘记关厨房水龙头，我在备忘录里设了“帮小绵关水”的闹钟；你笑起来时左边脸颊那个浅浅的酒窝，我怕自己记不清，就每天对着镜子学你的样子，后来才发现，怎么学都没有你笑起来一半甜。我总想着，哪怕记忆会走，这些关于你的细节，也不能就这么消失。
+        
+        你以前总跟我撒娇，说“我就是个很普通的人呀，没什么特别的”。可小绵，你知道吗？第一次见你时，你蹲在小区门口喂流浪猫，轻声细语地跟小猫说“慢慢吃，别着急”，阳光落在你发梢，我就觉得心里像被什么东西轻轻揉了一下——后来我才明白，那是“柔软”的感觉。你本名是林小柔，可我更爱叫你“小绵”，不只是因为“柔”和“绵”都带着温温的劲儿，更因为你就像一团软软的棉絮，总能把生活里的糙劲儿裹住：我加班晚归时，你留的那盏暖灯是软的；我跟你拌嘴后，你递过来的那杯热牛奶是软的；连你忘记带钥匙，站在门口吐舌头笑的样子，都是软的。是你让我觉得，这个有时有点冷的世界，因为有你，就多了好多温柔的角落。
+        
+        如果有一天你再读这封信，可能已经想不起我是谁了——想不起我是那个总抢你最后一块桂花糕的陈明，是那个陪你在医院排队时，偷偷给你买糖葫芦的陈明，也没关系。
+        
+        我只希望你能记得一件事：不管你走了多远，不管你有没有想起我，那个把你放在心尖上、爱了你一辈子的人，从来都没有走远。他会变成你出门时吹在脸上的微风，变成你傍晚看到的晚霞，变成你吃到好吃的东西时，心里那一点点甜甜的感觉，一直陪着你。
+        
+        你的 陈明
+        2025年5月24日`,
+                                    attachment: null,
+                                    encrypted: true,
+                                    read: false
+                                },
+                                {
+                                    id: 'mail2',
+                                    from: 'friend@gmail.com',
+                                    to: 'me@gmail.com',
+                                    date: '2021-06-01 09:30',
+                                    subject: '寄给朋友的邮件',
+                                    body: '亲爱的王磊，\n\n谢谢你邀请我们一家去你家做客。很遗憾，因为 小棉 最近身体状况不太好，我们暂时无法出席。\n\n希望以后有机会再聚，等 小棉 状况好转，我们一定会去拜访。\n\n祝你和家人健康快乐！\n\n——陈明',
+                                    attachment: null,
+                                    encrypted: false,
+                                    read: false
+                                },
+                                {
+                                    id: 'mail3',
+                                    from: 'promo@flowers.com',
+                                    to: 'me@gmail.com',
+                                    date: '2021-06-15 12:00',
+                                    subject: '花卉市场推销广告',
+                                    body: '尊敬的客户，\n\n本周末花卉市场特惠来袭！各类鲜花低至7折，限量盆栽送礼首选。\n\n欢迎光临，挑选心仪花卉，让家中增添春意盎然的温暖。\n\n——花卉市场营销部',
+                                    attachment: null,
+                                    encrypted: false,
+                                    read: false
+                                }
+                            ];
+
+                            // 回收站状态管理
+                            let recycleState = JSON.parse(localStorage.getItem('recycleState') || '{}');
+
+                            function saveState() {
+                                localStorage.setItem('recycleState', JSON.stringify(recycleState));
+                            }
+
+                            // -----------------------------
+                            // DOM 元素引用（缓存）
+                            // -----------------------------
+                            const recycleList = document.getElementById('recycle-list');
+                            const modal = document.getElementById('restore-modal');
+                            const overlay = document.getElementById('modal-overlay');
+                            const optionsDiv = document.getElementById('options');
+                            const tipText = document.getElementById('modal-tip');
+                            const confirmBtn = document.getElementById('confirm-selection');
+                            const closeBtn = document.getElementById('close-modal');
+
+                            // -----------------------------
+                            // 功能函数
+                            // -----------------------------
+
+                            // 更新回收站列表 UI
+                            function updateRecycleList() {
+                                document.querySelectorAll('#recycle-list li').forEach(li => {
+                                    const btn = li.querySelector('.restore-btn, .restore-btn-1');
+                                    if (!btn) return;
+
+                                    const file = btn.dataset.file;
+                                    const state = recycleState[file];
+
+                                    if (state === 'restored') {
+                                        li.style.textDecoration = 'line-through';
+                                        btn.disabled = true;
+                                        btn.textContent = '已恢复';
+                                    } else if (state && typeof state.remainTimes === 'number' && state
+                                        .remainTimes <= 0) {
+                                        li.style.opacity = '0.7';
+                                        btn.disabled = true;
+                                        btn.textContent = '机会耗尽';
+                                    } else {
+                                        li.style.textDecoration = '';
+                                        li.style.opacity = '1';
+                                        btn.disabled = false;
+                                        btn.textContent = '恢复';
+                                    }
+                                });
+                            }
+
+                            // 添加激活邮件到邮箱（仅一次）
+                            function addActivationEmailIfRestored() {
+                                try {
+                                    const stateStr = localStorage.getItem('recycleState');
+                                    if (!stateStr) return;
+
+                                    const state = JSON.parse(stateStr);
+                                    const isActivated = state.activation === 'restored';
+                                    const exists = mails.some(m => m.id === 'mail4');
+
+                                    if (isActivated && !exists) {
+                                        mails.push({
+                                            id: 'mail4',
+                                            from: 'system@gmail.com',
+                                            to: 'me@gmail.com',
+                                            date: new Date().toLocaleString(),
+                                            subject: '软件激活说明.txt',
+                                            body: `软件激活说明 - Pro Edition
+                      
+        感谢您购买《照片修复软件 Pro Edition》！
+        
+        激活步骤：
+        1. 打开软件，点击“激活”按钮。
+        2. 输入激活码：激活码为"订单号+自定义密码"。
+        3. 点击“确认激活”，软件将验证信息并完成激活。
+        4. 激活成功后，您即可修复损坏的照片，保存及导出功能全部开放。
+        
+        注意事项：
+        - 激活码仅限一次使用，请妥善保管。
+        - 若输入错误，软件会提示“激活失败”，请检查用户名和激活码是否正确。
+        - 若有疑问，请联系官方客服 support@photorepair.com。
+        
+        祝您使用愉快！`,
+                                            attachment: '小城开发团队',
+                                            encrypted: false,
+                                            read: false
+                                        });
+
+                                        renderMailList();
+                                    }
+                                } catch (e) {
+                                    console.error("解析 recycleState 失败", e);
+                                }
+                            }
+
+                            // 渲染邮件列表
+                            function renderMailList() {
+                                const list = document.getElementById('mail-list');
+                                list.innerHTML = '';
+                                mails.forEach(mail => {
+                                    const li = document.createElement('li');
+                                    li.className = 'mail-item';
+                                    li.dataset.id = mail.id;
+                                    li.style.padding = '10px';
+                                    li.style.borderBottom = '1px solid #eee';
+                                    li.style.cursor = 'pointer';
+                                    li.innerHTML =
+                                        `<strong>${mail.read ? '' : '📧 '}${mail.subject}</strong> - ${mail.from} <span style="float:right">${mail.date}</span>`;
+                                    list.appendChild(li);
+                                });
+                            }
+
+                            // 显示邮件详情
+                            function showMailDetail(id) {
+                                const mail = mails.find(m => m.id === id);
+                                if (!mail) return;
+
+                                document.getElementById('mail-from').textContent = mail.from;
+                                document.getElementById('mail-to').textContent = mail.to;
+                                document.getElementById('mail-date').textContent = mail.date;
+                                document.getElementById('mail-subject').textContent = mail.subject;
+
+                                const bodyDiv = document.getElementById('mail-body');
+                                const attachDiv = document.getElementById('mail-attachment');
+                                attachDiv.innerHTML = '';
+
+                                if (mail.encrypted) {
+                                    const pwd = prompt("此邮件已加密，请输入密码：");
+                                    if (pwd === "justonemorechance") {
+                                        bodyDiv.textContent = mail.body;
+                                    } else {
+                                        bodyDiv.textContent = "密码错误!";
+                                    }
+                                } else {
+                                    bodyDiv.textContent = mail.body;
+                                }
+
+                                document.getElementById('mail-content').style.display = 'block';
+                                document.getElementById('mail-list').style.display = 'none';
+
+                                // 标记为已读
+                                if (!mail.read) {
+                                    mail.read = true;
+                                    renderMailList();
+                                }
+                            }
+
+                            // 返回邮件列表
+                            window.closeMail = function () {
+                                document.getElementById('mail-content').style.display = 'none';
+                                document.getElementById('mail-list').style.display = 'block';
+                            };
+
+                            // 关闭模态框
+                            function closeModal() {
+                                modal.style.display = 'none';
+                                overlay.style.display = 'none';
+                                confirmBtn.onclick = null; // 防止重复绑定
+                            }
+
+                            // 显示选择题恢复弹窗
+                            function showRestoreModal(file) {
+                                optionsDiv.innerHTML = '';
+                                let selectedItemId = null;
+
+                                const remainTimes = (recycleState[file] && recycleState[file].remainTimes) || 3;
+
+                                // 检查尝试次数
+                                if (remainTimes <= 0) {
+                                    tipText.textContent = `已用完3次选择机会，暂时无法恢复~`;
+                                    tipText.style.color = '#ff4d4f';
+                                    confirmBtn.style.display = 'none';
+                                    modal.style.display = 'block';
+                                    overlay.style.display = 'block';
+                                    setTimeout(closeModal, 1500);
+                                    return;
+                                }
+
+                                // 正确选项：30天内购买的是“奥沙利铂”
+                                const correctItem = purchaseHistory.find(item => item.id === 'gadget1');
+                                const otherItems = purchaseHistory
+                                    .filter(item => item.id !== correctItem.id)
+                                    .sort(() => 0.5 - Math.random())
+                                    .slice(0, 8); // 取4个干扰项
+
+                                const choices = [correctItem, ...otherItems].sort(() => 0.5 - Math.random());
+
+                                tipText.textContent = `请选择30天内购买的物品（剩余${remainTimes}次机会）`;
+                                tipText.style.color = '#333';
+                                confirmBtn.style.display = 'block';
+
+                                // 生成选项
+                                choices.forEach(item => {
+                                    const optionWrap = document.createElement('div');
+                                    optionWrap.style.cssText = `
+                                display: flex;
+                                align-items: center;
+                                gap: 8px;
+                                padding: 8px;
+                                border: 1px solid #eee;
+                                border-radius: 4px;
+                                margin-bottom: 8px;
+                                cursor: pointer;
+                              `;
+                                    optionWrap.dataset.itemId = item.id;
+
+                                    const radioBtn = document.createElement('input');
+                                    radioBtn.type = 'radio';
+                                    radioBtn.name = 'item-selection';
+                                    radioBtn.value = item.id;
+                                    radioBtn.style.cursor = 'pointer';
+
+                                    const optionText = document.createElement('span');
+                                    optionText.textContent = item.name;
+                                    optionText.style.flex = '1';
+
+                                    optionWrap.addEventListener('click', () => {
+                                        radioBtn.checked = true;
+                                        selectedItemId = item.id;
+                                        document.querySelectorAll('#options > div').forEach(
+                                            wrap => {
+                                                wrap.style.borderColor = '#eee';
+                                                wrap.style.background = '#fff';
+                                            });
+                                        optionWrap.style.borderColor = '#007bff';
+                                        optionWrap.style.background = '#f0f7ff';
+                                    });
+
+                                    radioBtn.addEventListener('change', () => {
+                                        selectedItemId = item.id;
+                                        document.querySelectorAll('#options > div').forEach(
+                                            wrap => {
+                                                wrap.style.borderColor = '#eee';
+                                                wrap.style.background = '#fff';
+                                            });
+                                        optionWrap.style.borderColor = '#007bff';
+                                        optionWrap.style.background = '#f0f7ff';
+                                    });
+
+                                    optionWrap.appendChild(radioBtn);
+                                    optionWrap.appendChild(optionText);
+                                    optionsDiv.appendChild(optionWrap);
+                                });
+
+                                // 确认按钮逻辑
+                                confirmBtn.onclick = () => {
+                                    if (!selectedItemId) {
+                                        alert('请先选择一个物品！');
+                                        return;
+                                    }
+
+                                    if (selectedItemId === correctItem.id) {
+                                        alert('选择正确，文件已恢复！请刷新页面！');
+                                        // 添加激活邮件并刷新列表
+                                        addActivationEmailIfRestored();
+                                        recycleState[file] = 'restored';
+                                        saveState();
+                                        closeModal();
+                                        updateRecycleList();
+                                    } else {
+                                        const newRemain = remainTimes - 1;
+                                        recycleState[file] = {
+                                            remainTimes: newRemain
+                                        };
+                                        saveState();
+
+                                        if (newRemain <= 0) {
+                                            alert('选择错误，已无剩余机会！');
+                                            closeModal();
+                                            updateRecycleList();
+                                        } else {
+                                            alert(`选择错误，还剩${newRemain}次机会`);
+                                            closeModal();
+                                            showRestoreModal(file); // 重新显示，更新次数
+                                        }
+                                    }
+                                };
+
+                                modal.style.display = 'block';
+                                overlay.style.display = 'block';
+                            }
+
+                            // 密码恢复弹窗（针对照片碎片）
+                            function showPasswordModal(btn, file) {
+                                const modalEl = document.createElement('div');
+                                modalEl.style.cssText = `
+                              position: fixed;
+                              top: 50%;
+                              left: 50%;
+                              transform: translate(-50%, -50%);
+                              background: white;
+                              padding: 20px;
+                              border-radius: 6px;
+                              box-shadow: 0 0 10px rgba(0,0,0,0.3);
+                              z-index: 1001;
+                              width: 280px;
+                            `;
+                                modalEl.innerHTML = `
+                              <p style="margin: 0 0 15px; font-weight: 500;">需要管理员权限，请输入账户名</p>
+                              <input type="password" id="pwd-input" placeholder="输入密码" style="
+                                width: 100%;
+                                padding: 8px;
+                                margin-bottom: 15px;
+                                border: 1px solid #ddd;
+                                border-radius: 4px;
+                              ">
+                              <div style="display: flex; gap: 10px;">
+                                <button id="pwd-confirm" style="
+                                  flex: 1;
+                                  padding: 6px 0;
+                                  background: #007bff;
+                                  color: white;
+                                  border: none;
+                                  border-radius: 4px;
+                                  cursor: pointer;
+                                ">确认</button>
+                                <button id="pwd-cancel" style="
+                                  flex: 1;
+                                  padding: 6px 0;
+                                  background: #6c757d;
+                                  color: white;
+                                  border: none;
+                                  border-radius: 4px;
+                                  cursor: pointer;
+                                ">取消</button>
+                              </div>
+                            `;
+
+                                overlay.style.display = 'block';
+                                document.body.appendChild(modalEl);
+
+                                const handleConfirm = () => {
+                                    const inputVal = modalEl.querySelector('#pwd-input').value;
+                                    if (inputVal === 'chenming') {
+                                        btn.disabled = true;
+                                        btn.textContent = '已恢复';
+                                        alert('密码正确，文件已恢复');
+                                        document.body.removeChild(modalEl);
+                                        overlay.style.display = 'none';
+
+                                        recycleState[file] = 'restored';
+                                        saveState();
+                                        updateRecycleList();
+                                    } else {
+                                        alert('密码错误，请重新输入');
+                                        modalEl.querySelector('#pwd-input').value = '';
+                                    }
+                                };
+
+                                const handleCancel = () => {
+                                    document.body.removeChild(modalEl);
+                                    overlay.style.display = 'none';
+                                };
+
+                                const handleEsc = (e) => {
+                                    if (e.key === 'Escape') {
+                                        handleCancel();
+                                        document.removeEventListener('keydown', handleEsc);
+                                    }
+                                };
+
+                                modalEl.querySelector('#pwd-confirm').addEventListener('click', handleConfirm);
+                                modalEl.querySelector('#pwd-cancel').addEventListener('click', handleCancel);
+                                document.addEventListener('keydown', handleEsc);
+
+                                // 清理事件监听
+                                modalEl.addEventListener('remove', () => {
+                                    document.removeEventListener('keydown', handleEsc);
+                                });
+                            }
+
+                            // -----------------------------
+                            // 事件绑定初始化
+                            // -----------------------------
+
+                            // 初始化：恢复按钮绑定
+                            document.querySelectorAll('.restore-btn').forEach(btn => {
+                                btn.addEventListener('click', () => {
+                                    const file = btn.dataset.file;
+                                    if (!recycleState[file]) {
+                                        recycleState[file] = {
+                                            remainTimes: 3
+                                        };
+                                        saveState();
+                                    }
+                                    if (recycleState[file] !== 'restored') {
+                                        showRestoreModal(file);
+                                    }
+                                });
+                            });
+
+                            document.querySelectorAll('.restore-btn-1').forEach(btn => {
+                                btn.addEventListener('click', () => {
+                                    const file = btn.dataset.file;
+                                    if (recycleState[file] === 'restored') return;
+                                    showPasswordModal(btn, file);
+                                });
+                            });
+
+                            // 弹窗关闭事件
+                            closeBtn.addEventListener('click', closeModal);
+                            overlay.addEventListener('click', closeModal);
+
+                            // 邮件列表点击事件
+                            document.addEventListener('click', (e) => {
+                                const target = e.target.closest('.mail-item');
+                                if (target) {
+                                    const id = target.dataset.id;
+                                    showMailDetail(id);
+                                }
+                            });
+
+                            // -----------------------------
+                            // 初始化加载
+                            // -----------------------------
+                            updateRecycleList();
+                            addActivationEmailIfRestored(); // 在页面加载时检查是否需要添加邮件
+                            renderMailList();
+                        })();
+                    </script>
+
+                    <style>
+                        /* 备忘录整体容器 */
+                        #memo {
+                            font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+                            max-width: 600px;
+                            margin: 40px auto;
+                            padding: 30px;
+                            background-color: #ffffff;
+                            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+                            border-radius: 12px;
+                            border: 1px solid #e0e0e0;
+                        }
+
+                        /* 窗口标题 */
+                        .window-title {
+                            font-size: 26px;
+                            font-weight: 700;
+                            color: #2c3e50;
+                            text-align: center;
+                            margin-bottom: 24px;
+                            padding-bottom: 12px;
+                            border-bottom: 2px solid #3498db;
+                            letter-spacing: 1px;
+                        }
+
+                        /* 列表整体样式 */
+                        #memo ul {
+                            list-style: none;
+                            padding: 0;
+                            margin: 0;
+                        }
+
+                        /* 每个备忘项 */
+                        #memo li {
+                            font-size: 16px;
+                            color: #34495e;
+                            padding: 12px 16px;
+                            margin-bottom: 10px;
+                            background-color: #f8f9fa;
+                            border-left: 4px solid #3498db;
+                            border-radius: 6px;
+                            transition: all 0.2s ease;
+                            display: flex;
+                            align-items: center;
+                            position: relative;
+                        }
+
+                        /* 添加小图标（可选：用伪元素模拟） */
+                        #memo li::before {
+                            content: "•";
+                            color: #3498db;
+                            font-size: 20px;
+                            margin-right: 10px;
+                            font-weight: bold;
+                        }
+
+                        /* 特殊条目高亮：例如生日、激活码 */
+                        #memo li:nth-child(4),
+                        /* 生日 */
+                        #memo li:nth-child(7)
+
+                        /* 激活码 */
+                            {
+                            background-color: #fff8e1;
+                            border-left-color: #ffc107;
+                            color: #e65100;
+                            font-weight: 600;
+                        }
+
+                        #memo li:nth-child(4)::before,
+                        #memo li:nth-child(7)::before {
+                            color: #ffc107;
+                        }
+
+                        /* 悬停效果 */
+                        #memo li:hover {
+                            transform: translateY(-2px);
+                            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.08);
+                            background-color: #f1f5f9;
+                        }
+
+                        #memo li {
+                            display: flex;
+                            align-items: center;
+                            gap: 10px;
+                            font-size: 16px;
+                            color: #34495e;
+                            padding: 12px 16px;
+                            margin-bottom: 10px;
+                            background-color: #f8f9fa;
+                            border-left: 4px solid #3498db;
+                            border-radius: 6px;
+                            transition: all 0.2s ease;
+                        }
+
+                        #memo li::before {
+                            content: "✓";
+                            visibility: hidden;
+                            color: #fff;
+                            background-color: #2ecc71;
+                            width: 18px;
+                            height: 18px;
+                            border-radius: 50%;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            font-size: 12px;
+                            margin-right: -28px;
+                            margin-left: -6px;
+                        }
+
+                        #memo li input[type="checkbox"] {
+                            margin: 0;
+                            transform: scale(1.2);
+                            cursor: pointer;
+                        }
+
+                        #memo li input[type="checkbox"]:checked {
+                            accent-color: #2ecc71;
+                        }
+
+                        #memo li input[type="checkbox"]:checked+span,
+                        #memo li input[type="checkbox"]:checked::after {
+                            text-decoration: line-through;
+                            color: #95a5a6;
+                            opacity: 0.8;
+                        }
+
+                        /* 保持原有高亮样式 */
+                        #memo li:nth-child(4),
+                        #memo li:nth-child(7) {
+                            background-color: #fff8e1;
+                            border-left-color: #ffc107;
+                        }
+                    </style>
+
+                    <!-- 备忘录 -->
+                    <div class="page" id="memo">
+                        <ul>
+                            <li><input type="checkbox"> 她的药要按时吃</li>
+                            <li><input type="checkbox"> 家庭食谱</li>
+                            <li><input type="checkbox"> 记得带她去复诊</li>
+                            <li><input type="checkbox"> 生日0524</li>
+                            <li><input type="checkbox"> 9am关水检查</li>
+                            <li><input type="checkbox"> 下周买番茄酱</li>
+                            <li><input type="checkbox"> 激活码是最重要的日子</li>
+                        </ul>
+                    </div>
+
+                    <!-- 播放器 -->
+                    <div class="page" id="music"
+                        style="background-color: #f8fafc; height: 500px; padding: 20px; box-sizing: border-box; font-family: 'PingFang SC', 'Helvetica Neue', sans-serif;">
+
+
+                        <!-- 专辑封面 -->
+                        <div
+                            style="width: 200px; height: 200px; margin: 0 auto 25px; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.15);">
+                            <img src="https://ts3.tc.mm.bing.net/th/id/OIP-C.U0bUGPgSNUXEEdhoH0BwqQAAAA?cb=12&rs=1&pid=ImgDetMain&o=7&rm=3"
+                                alt="专辑封面" style="width: 100%; height: 100%; object-fit: cover;">
+                        </div>
+
+                        <!-- 歌曲信息 -->
+                        <div style="text-align: center; margin-bottom: 30px;">
+                            <p style="font-size: 20px; font-weight: 500; color: #1e293b; margin: 0 0 8px;">Just One Last
+                                Dance</p>
+                            <p style="font-size: 14px; color: #64748b; margin: 0;">歌手：Sarah Connor</p>
+                            <div id="song-msg" style="margin-top: 8px; color: #4b5563; font-size: 13px;">正在播放 ·<strong>
+                                    01:16</strong> /
+                                4:29</div>
+                        </div>
+
+                        <!-- 进度条 -->
+                        <div style="width: 90%; margin: 0 auto 25px;">
+                            <div
+                                style="display: flex; justify-content: space-between; font-size: 12px; color: #94a3b8; margin-bottom: 6px;">
+                                <span><strong> 01:16</strong></span>
+                                <span>04:29</span>
+                            </div>
+                            <div
+                                style="width: 100%; height: 4px; background-color: #e2e8f0; border-radius: 2px; overflow: hidden; cursor: pointer;">
+                                <div style="width: 25%; height: 100%; background-color: #3b82f6; border-radius: 2px;">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 播放控制按钮 -->
+                        <div
+                            style="display: flex; justify-content: center; align-items: center; gap: 25px; margin-bottom: 40px;">
+                            <button
+                                style="width: 36px; height: 36px; border: none; background: transparent; color: #64748b; cursor: pointer; font-size: 20px;">⏮</button>
+                            <button
+                                style="width: 36px; height: 36px; border: none; background: transparent; color: #64748b; cursor: pointer; font-size: 20px;">⏪</button>
+                            <button
+                                style="width: 56px; height: 56px; border: none; border-radius: 50%; background-color: #3b82f6; color: #fff; cursor: pointer; font-size: 24px; display: flex; justify-content: center; align-items: center;">⏸</button>
+                            <button
+                                style="width: 36px; height: 36px; border: none; background: transparent; color: #64748b; cursor: pointer; font-size: 20px;">⏩</button>
+                            <button
+                                style="width: 36px; height: 36px; border: none; background: transparent; color: #64748b; cursor: pointer; font-size: 20px;">⏭</button>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <script>
+            const icons = document.querySelectorAll('.icon');
+            const pages = document.querySelectorAll('.page');
+            icons.forEach(icon => icon.addEventListener('click', () => {
+                const p = icon.dataset.open;
+                pages.forEach(pg => pg.classList.remove('active'));
+                document.getElementById(p).classList.add('active');
+            }));
+            document.querySelectorAll('.open-page').forEach(a => a.addEventListener('click', e => {
+                e.preventDefault();
+                const p = a.dataset.page;
+                pages.forEach(pg => pg.classList.remove('active'));
+                document.getElementById(p).classList.add('active');
+            }));
+            const fragments = document.querySelectorAll('.fragment');
+            // const dropzone = document.getElementById('dropzone');
+            // fragments.forEach(frag => {
+            //     frag.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', frag.dataset.id); });
+            // });
+            // dropzone.addEventListener('dragover', e => { e.preventDefault(); });
+            // dropzone.addEventListener('drop', e => {
+            //     e.preventDefault();
+            //     const id = e.dataTransfer.getData('text');
+            //     const frag = document.querySelector(`.fragment[data-id='${id}']`);
+            //     if (frag) { dropzone.appendChild(frag); }
+            // });
+            // document.getElementById('try-reconstruct').addEventListener('click', () => {
+            //     if (dropzone.children.length === 3) { document.getElementById('reconstruct-result').style.display = 'block'; alert('拼合完成！你发现了重要回忆。'); }
+            //     else { alert('碎片未完全放置，请检查'); }
+            // });
+
+            document.addEventListener('DOMContentLoaded', function () {
+                const stopBtn = document.getElementById('stop-btn');
+
+                stopBtn.addEventListener('click', function () {
+                    const confirmed = confirm('确定要清除所有本地收藏数据吗？此操作不可撤销！');
+                    if (confirmed) {
+                        localStorage.clear();
+                        alert('本地存储已清除！');
+                    }
+                });
+            });
+        </script>
+</body>
+
+</html>
